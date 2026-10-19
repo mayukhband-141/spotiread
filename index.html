@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SpotiRead — Spotify-Style Lyric Text Reader with Ollama Emotion Direction</title>
+  <meta name="description" content="Read any text, article, or lyrics with synchronized word-by-word karaoke highlighting, AI emotion direction via Ollama, and voice narration.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lexend:wght@400;500;600;700&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-theme="spotify-green">
+  <!-- Dynamic Ambient Canvas Background -->
+  <div class="ambient-background">
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+    <div class="glow-orb orb-3"></div>
+    <div class="noise-overlay"></div>
+  </div>
+
+  <div class="app-layout">
+    <!-- Top Navigation Header -->
+    <header class="app-header">
+      <div class="brand-zone">
+        <div class="brand-logo">
+          <svg class="brand-icon" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M8 12.5C10.5 11 13.5 11 16 12.5" stroke="#121212" stroke-width="2" stroke-linecap="round" fill="none"/>
+            <path d="M7 9.5C10 8 14 8 17 9.5" stroke="#121212" stroke-width="2" stroke-linecap="round" fill="none"/>
+            <path d="M9 15.5C11 14.5 13 14.5 15 15.5" stroke="#121212" stroke-width="2" stroke-linecap="round" fill="none"/>
+          </svg>
+          <div class="brand-text">
+            <span class="brand-title">SpotiRead</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="engine-badge" id="engine-badge">
+                <span class="status-dot"></span>
+                <span id="engine-badge-label">Edge-TTS (Local)</span>
+              </span>
+              <button class="ollama-status-pill" id="btn-ollama-header-badge" title="Local Ollama AI Emotion Director">
+                <span class="dot-ollama"></span>
+                <span id="ollama-badge-label">Ollama Director</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Preset Selector -->
+      <div class="header-center">
+        <div class="sample-pills">
+          <span class="pills-label">Sample:</span>
+          <button class="pill-btn active" data-sample="steve-jobs">Steve Jobs Speech</button>
+          <button class="pill-btn" data-sample="road-not-taken">Robert Frost Poem</button>
+          <button class="pill-btn" data-sample="quantum">Quantum Explainer</button>
+          <button class="pill-btn" data-sample="lyrics">Midnight City Lyrics</button>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="header-actions">
+        <!-- AI Voice Director trigger -->
+        <button id="btn-direct-now" class="btn btn-director-action" style="background:linear-gradient(135deg, #9333ea, #db2777);padding:8px 14px;border:none;" title="Direct Emotions & Pauses with Ollama">
+          <svg class="ui-emo" viewBox="0 0 24 24"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>
+          <span>Direct with Ollama</span>
+        </button>
+
+        <button id="btn-open-text-modal" class="btn btn-primary">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 5v14M5 12h14" stroke-linecap="round"/>
+          </svg>
+          <span>Input Text</span>
+        </button>
+
+        <button id="btn-open-settings" class="btn btn-glass" title="Voice & Engine Settings">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 15a3 3 0 100-6 3 3 0 000 6z"/>
+            <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/>
+          </svg>
+        </button>
+
+        <div class="dropdown-wrapper">
+          <button id="btn-theme-selector" class="btn btn-glass" title="Change Mood Theme">
+            <span class="theme-swatch"></span>
+          </button>
+          <div class="theme-menu" id="theme-menu">
+            <button class="theme-opt" data-theme="spotify-green"><span class="swatch-color green"></span> Spotify Green</button>
+            <button class="theme-opt" data-theme="violet-dream"><span class="swatch-color violet"></span> Midnight Violet</button>
+            <button class="theme-opt" data-theme="sunset-amber"><span class="swatch-color amber"></span> Sunset Amber</button>
+            <button class="theme-opt" data-theme="cyber-blue"><span class="swatch-color blue"></span> Deep Cyber Blue</button>
+            <button class="theme-opt" data-theme="rose-gold"><span class="swatch-color rose"></span> Crimson Rose</button>
+            <button class="theme-opt" data-theme="monochrome"><span class="swatch-color dark"></span> Obsidian Dark</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Viewport: Spotify Lyrics Stage -->
+    <main class="lyrics-viewport" id="lyrics-viewport">
+      <div class="reading-meta-bar">
+        <div class="reading-meta-left">
+          <h2 id="meta-title" class="reading-title">Stay Hungry, Stay Foolish</h2>
+          <div class="meta-tags">
+            <span id="meta-words-count" class="meta-tag">142 words</span>
+            <span id="meta-est-time" class="meta-tag">~55s listen</span>
+            <span id="meta-reading-status" class="meta-tag status-idle">Ready to read</span>
+          </div>
+        </div>
+        <div class="reading-meta-right">
+          <button id="toggle-bionic" class="mode-chip" title="Bionic Reading (Bolds initial word letters to guide eye fixations)">
+            <span class="chip-dot"></span> Bionic Reading
+          </button>
+          <button id="toggle-spotlight" class="mode-chip" title="Focus Spotlight (Dims surrounding lines to eliminate distractions)">
+            <span class="chip-dot"></span> Focus Spotlight
+          </button>
+          <button id="toggle-dyslexia" class="mode-chip" title="High-readability Lexend font">
+            <span class="chip-dot"></span> Lexend Font
+          </button>
+        </div>
+      </div>
+
+      <!-- Ollama Director Active HUD Banner -->
+      <div class="director-banner hidden" id="director-banner">
+        <div class="director-left">
+          <div class="director-icon-badge"><svg class="ui-emo" viewBox="0 0 24 24"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg></div>
+          <div class="director-info">
+            <div class="director-headline">
+              <span class="director-mood-tag" id="director-mood-label"><svg class="ui-emo" viewBox="0 0 24 24"><path d="M12 3l1.9 5.8 5.8 1.9-5.8 1.9L12 18.4l-1.9-5.8L4.3 10.7l5.8-1.9L12 3z"/></svg> Inspiring & Philosophical</span>
+              <span class="director-specs" id="director-specs-label">Speed: -5% • Pitch: +0Hz</span>
+            </div>
+            <div class="director-quote" id="director-quote-label">
+              "Speak with steady gravitas and reflective pauses between thoughts."
+            </div>
+          </div>
+        </div>
+        <div class="director-actions">
+          <button class="btn-director-action" id="btn-re-direct">Re-Direct</button>
+          <button class="btn-director-dismiss" id="btn-dismiss-director" title="Hide Director Note">&times;</button>
+        </div>
+      </div>
+
+      <!-- The Lyrics Canvas -->
+      <div class="lyrics-scroll-container" id="lyrics-container">
+        <!-- Lines and words will be injected here dynamically -->
+      </div>
+
+      <div class="seek-hint-floating" id="seek-hint">
+        <svg class="ui-emo" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+        Click any line or word to jump speech there instantly
+      </div>
+    </main>
+
+    <!-- Bottom Spotify Playback & Control Bar -->
+    <footer class="player-bar">
+      <!-- Left: Track info -->
+      <div class="player-track-info">
+        <div class="track-artwork" id="track-art">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+            <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+          </svg>
+        </div>
+        <div class="track-details">
+          <div class="track-title" id="player-title">Stay Hungry, Stay Foolish</div>
+          <div class="track-subtitle" id="player-subtitle">Click Play to start Spotify lyric reader</div>
+        </div>
+      </div>
+
+      <!-- Center: Controls and Scrubber -->
+      <div class="player-center-controls">
+        <div class="playback-buttons">
+          <button id="btn-restart" class="ctrl-btn" title="Restart from beginning">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+              <path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/>
+            </svg>
+          </button>
+
+          <button id="btn-prev-line" class="ctrl-btn" title="Previous Sentence">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+              <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/>
+            </svg>
+          </button>
+
+          <button id="btn-play-pause" class="ctrl-btn play-btn" title="Play / Pause (Spacebar)">
+            <svg id="icon-play" viewBox="0 0 24 24" width="24" height="24" fill="#121212">
+              <polygon points="6 4 20 12 6 20 6 4" />
+            </svg>
+            <svg id="icon-pause" class="hidden" viewBox="0 0 24 24" width="24" height="24" fill="#121212">
+              <rect x="6" y="5" width="4" height="14" rx="1"/>
+              <rect x="14" y="5" width="4" height="14" rx="1"/>
+            </svg>
+          </button>
+
+          <button id="btn-next-line" class="ctrl-btn" title="Next Sentence">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+              <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/>
+            </svg>
+          </button>
+
+          <button id="btn-autoscroll" class="ctrl-btn active" title="Toggle Auto-Scroll">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M7 13l5 5 5-5M7 6l5 5 5-5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="scrubber-container">
+          <span class="scrub-time" id="time-current">0:00</span>
+          <div class="scrub-track-wrapper" id="scrubber-bar">
+            <div class="scrub-track">
+              <div class="scrub-progress" id="scrubber-progress"></div>
+              <div class="scrub-handle" id="scrubber-handle"></div>
+            </div>
+          </div>
+          <span class="scrub-time" id="time-total">0:55</span>
+        </div>
+      </div>
+
+      <!-- Right: Utility Controls -->
+      <div class="player-right-controls">
+        <div class="speed-selector">
+          <button id="btn-speed" class="pill-speed">1.0x</button>
+          <div class="speed-menu hidden" id="speed-menu">
+            <button class="speed-opt" data-speed="0.75">0.75x</button>
+            <button class="speed-opt active" data-speed="1.0">1.0x</button>
+            <button class="speed-opt" data-speed="1.25">1.25x</button>
+            <button class="speed-opt" data-speed="1.5">1.5x</button>
+            <button class="speed-opt" data-speed="2.0">2.0x</button>
+          </div>
+        </div>
+
+        <div class="volume-slider-group">
+          <button id="btn-mute" class="ctrl-btn-mini">
+            <svg id="icon-vol-high" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07" stroke-linecap="round"/>
+            </svg>
+            <svg id="icon-vol-mute" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="1" y1="1" x2="23" y2="23" stroke-linecap="round"/>
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/>
+            </svg>
+          </button>
+          <input type="range" id="volume-slider" min="0" max="1" step="0.05" value="1" class="mini-range">
+        </div>
+
+        <button id="btn-fullscreen" class="ctrl-btn-mini" title="Immersive Fullscreen Lyrics">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Modal 1: Input Text Modal -->
+  <div class="modal-overlay hidden" id="modal-text">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <h3 class="modal-title">Paste or Type Your Text</h3>
+          <p class="modal-subtitle">Paste any article, excerpt, speech, or lyrics to start Spotify karaoke reading.</p>
+        </div>
+        <button class="btn-close-modal" id="btn-close-text-modal">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="input-text-title" class="form-label">Title / Heading (Optional)</label>
+          <input type="text" id="input-text-title" class="form-input" placeholder="e.g. My Notes / Chapter 1 / Speech" value="My Reading Text">
+        </div>
+
+        <div class="form-group">
+          <label for="input-text-body" class="form-label">Content</label>
+          <textarea id="input-text-body" class="form-textarea" placeholder="Paste your text here... Each paragraph or sentence will be synced like Spotify lyrics lines."></textarea>
+        </div>
+
+        <div class="text-stats-bar">
+          <span id="stat-words">0 words</span>
+          <span id="stat-chars">0 characters</span>
+          <span id="stat-sentences">0 lines</span>
+          <span id="stat-est-time">~0s reading time</span>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="btn-clear-text">Clear</button>
+        <button class="btn" id="btn-modal-direct" style="background:linear-gradient(135deg, #a855f7, #ec4899);color:#fff;border:none;font-weight:700;">
+          <svg class="ui-emo" viewBox="0 0 24 24"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>
+          Direct with Ollama & Read
+        </button>
+        <button class="btn btn-primary btn-glow" id="btn-apply-text">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+            <polygon points="5 3 19 12 5 21 5 3"/>
+          </svg>
+          Load & Read
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Voice, Engine & Ollama Settings Modal -->
+  <div class="modal-overlay hidden" id="modal-settings">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <h3 class="modal-title">Voice, Engine & Ollama Director</h3>
+          <p class="modal-subtitle">Configure audio synthesis and local Ollama emotional voice acting.</p>
+        </div>
+        <button class="btn-close-modal" id="btn-close-settings-modal">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Ollama Section -->
+        <div class="setting-section" style="background:rgba(168,85,247,0.08);border:1px solid rgba(168,85,247,0.25);border-radius:12px;padding:16px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+            <label class="form-label" style="color:#d8b4fe;margin:0;display:inline-flex;align-items:center;gap:6px;"><svg class="ui-emo" viewBox="0 0 24 24"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg> Ollama AI Speech Director</label>
+            <span class="tag-neural" id="ollama-model-badge">Checking...</span>
+          </div>
+          <p class="engine-desc" style="margin-bottom:12px;">Ollama analyzes your text to detect emotions, injects dramatic pauses (..., breath pauses), and guides vocal prosody.</p>
+          
+          <div class="form-group">
+            <label for="select-ollama-model" class="form-label" style="font-size:0.75rem;">Ollama Model</label>
+            <select id="select-ollama-model" class="form-select">
+              <option value="gemma3:4b">gemma3:4b (Recommended)</option>
+              <option value="minimax-m3:cloud">minimax-m3:cloud</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Engine Selector -->
+        <div class="setting-section">
+          <label class="form-label">TTS Engine</label>
+          <div class="engine-toggle-cards">
+            <div class="engine-card active" data-engine="edge-tts" id="card-engine-edge">
+              <div class="engine-card-header">
+                <span class="engine-name"><svg class="ui-emo" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg> Edge-TTS Neural</span>
+                <span class="tag-neural">Studio Quality</span>
+              </div>
+              <p class="engine-desc">Ultra-realistic Microsoft AI voices with exact millisecond word timestamps.</p>
+              <div class="server-status" id="server-status-indicator">
+                <span class="status-dot"></span>
+                <span class="server-status-text">Server: Online</span>
+              </div>
+            </div>
+
+            <div class="engine-card" data-engine="browser" id="card-engine-browser">
+              <div class="engine-card-header">
+                <span class="engine-name"><svg class="ui-emo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg> Web Speech API</span>
+                <span class="tag-free">Instant / Offline</span>
+              </div>
+              <p class="engine-desc">Runs 100% locally in your browser. Zero setup, zero latency word boundaries.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Voice Selector -->
+        <div class="form-group">
+          <label for="select-voice" class="form-label">Narrator Voice</label>
+          <div class="select-with-preview">
+            <select id="select-voice" class="form-select">
+              <option value="">Loading voices...</option>
+            </select>
+            <button id="btn-test-voice" class="btn btn-secondary btn-icon-only" title="Preview Voice">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                <polygon points="5 3 19 12 5 21 5 3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Speech Parameters -->
+        <div class="slider-grid">
+          <div class="form-group">
+            <div class="slider-label-val">
+              <span class="form-label">Pitch</span>
+              <span id="val-pitch" class="slider-num">1.0</span>
+            </div>
+            <input type="range" id="input-pitch" min="0.5" max="1.5" step="0.1" value="1.0" class="mini-range">
+          </div>
+
+          <div class="form-group">
+            <div class="slider-label-val">
+              <span class="form-label">Base Rate</span>
+              <span id="val-rate" class="slider-num">1.0x</span>
+            </div>
+            <input type="range" id="input-rate" min="0.5" max="2.0" step="0.1" value="1.0" class="mini-range">
+          </div>
+        </div>
+
+        <!-- Highlight Styling -->
+        <div class="setting-section">
+          <label class="form-label">Highlight Effect Style</label>
+          <div class="highlight-style-group">
+            <button class="style-pill active" data-style="glow">Karaoke Glow</button>
+            <button class="style-pill" data-style="badge">Neon Badge</button>
+            <button class="style-pill" data-style="underline">Bottom Sweep</button>
+            <button class="style-pill" data-style="bold-scale">Big Pop</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-primary" id="btn-save-settings">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ollama Pipeline Progress Panel (floating HUD, bottom-right) -->
+  <div id="ollama-progress-panel">
+    <div class="op-header">
+      <div class="op-title">
+        <svg class="ui-emo" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><path d="M8 16h.01"/><path d="M16 16h.01"/></svg> Ollama Pipeline
+      </div>
+      <button class="op-close" id="op-close-btn">&times;</button>
+    </div>
+    <div class="op-progress-track">
+      <div class="op-progress-fill" id="op-progress-fill"></div>
+    </div>
+    <div class="op-steps">
+      <div class="op-step" id="op-step-connect">
+        <div class="op-step-icon" id="op-icon-connect">1</div>
+        <span class="op-step-label">Connect to Ollama</span>
+        <span class="op-step-detail" id="op-detail-connect">Waiting</span>
+      </div>
+      <div class="op-step" id="op-step-direct">
+        <div class="op-step-icon" id="op-icon-direct">2</div>
+        <span class="op-step-label">Voice Direction</span>
+        <span class="op-step-detail" id="op-detail-direct">Queued</span>
+      </div>
+      <div class="op-step" id="op-step-annotate">
+        <div class="op-step-icon" id="op-icon-annotate">3</div>
+        <span class="op-step-label">Emotion Annotation</span>
+        <span class="op-step-detail" id="op-detail-annotate">Queued</span>
+      </div>
+    </div>
+    <div class="op-log" id="op-log"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
