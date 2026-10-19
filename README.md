@@ -2,9 +2,15 @@
 
 # SpotiRead
 
-**A Spotify-style karaoke text reader with an AI voice director.**
+**Read and listen at the same time — with an AI directing the performance.**
 
-Paste any speech, article, poem, or lyrics — SpotiRead narrates it with neural TTS and highlights each word in real time, exactly like Spotify lyrics. Point it at a local [Ollama](https://ollama.com) model and it *directs* the performance: detecting emotion per sentence, adjusting rate and pitch, and injecting dramatic pauses.
+SpotiRead combines three proven techniques into a single flow:
+
+1. **Simultaneous reading + listening (read-along)** — hearing a word while your eyes track it is the classic dual-channel learning trick behind language-learning apps, audiobooks-with-text, and kids' read-along stories. Input through two senses lands harder than either alone.
+2. **Word-by-word karaoke sync (Spotify lyrics pattern)** — the exact engagement mechanic that makes Spotify lyrics addictive: every word lights up as it's spoken, your eye never wanders, and you can tap any word to jump there.
+3. **LLM emotion annotation (local Ollama)** — while you read, Ollama analyzes your text *sentence by sentence* — detecting emotion, injecting dramatic pauses, and directing rate, pitch, and delivery — so the narration performs instead of droning.
+
+Paste a speech, poem, article, or lyrics. SpotiRead narrates it with neural TTS, highlights each word in real time, and tints every line with the emotion the AI detected in it. Three techniques, one drill, zero setup.
 
 [![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white)](https://python.org)
 [![FastAPI](https://img.shields.io/badge/FastAPI-server-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
